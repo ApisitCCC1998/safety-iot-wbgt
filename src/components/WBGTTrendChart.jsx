@@ -12,12 +12,11 @@ const isLocal = typeof window !== 'undefined' &&
   (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')
 const API_BASE = isLocal ? 'http://localhost:3001' : 'https://safety-iot-wbgt.onrender.com'
 
-// ✅ เพิ่ม 28°C สำหรับเกณฑ์เริ่มแจ้งเตือน กฎกระทรวงฯ 2559
+// ระดับการเฝ้าระวัง (ตรงกับอุปกรณ์): ขีดจำกัดกฎกระทรวงฯ 2559 งานหนัก 30 / ปานกลาง 32 / เบา 34
 const THRESHOLDS = [
-  { id: 'alert',    y: 28.0, label: 'เริ่มแจ้งเตือน (28°C)', color: '#22c55e' },
-  { id: 'heavy',    y: 30.0, label: 'งานหนัก (30°C)',         color: '#ef4444' },
-  { id: 'moderate', y: 32.0, label: 'งานปานกลาง (32°C)',      color: '#f59e0b' },
-  { id: 'light',    y: 34.0, label: 'งานเบา (34°C)',           color: '#3b82f6' },
+  { id: 'L2', y: 30.0, label: 'ระดับ 2 เกินเกณฑ์งานหนัก (30°C)',                color: '#eab308' },
+  { id: 'L3', y: 32.0, label: 'ระดับ 3 เกินเกณฑ์งานหนัก+ปานกลาง (32°C)',        color: '#f97316' },
+  { id: 'L4', y: 34.0, label: 'ระดับ 4 เกินเกณฑ์ทุกภาระงาน (34°C)',             color: '#ef4444' },
 ]
 
 function formatTime(timestamp) {
@@ -152,7 +151,7 @@ export default function WBGTTrendChart() {
       {showThresholds && (
         <div className="flex items-center gap-4 text-[11px] px-1 flex-wrap text-slate-500 dark:text-slate-400">
           <span className="font-semibold text-slate-400 dark:text-slate-500">
-            เกณฑ์กฎหมายไทย:
+            ระดับการเฝ้าระวัง:
           </span>
           {THRESHOLDS.map((item) => (
             <div key={item.id} className="flex items-center gap-1.5">
@@ -191,7 +190,7 @@ export default function WBGTTrendChart() {
                 axisLine={false}
                 interval="preserveStartEnd"
               />
-              {/* ✅ Y-axis เริ่มที่ 24°C เพื่อให้เห็นเส้น 28°C */}
+              {/* Y-axis เริ่มที่ 24°C เพื่อให้เห็นเส้นเกณฑ์ 30/32/34 */}
               <YAxis
                 domain={[
                   (dataMin) => Math.min(Math.floor(dataMin || 24), 24),

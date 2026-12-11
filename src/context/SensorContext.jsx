@@ -2,7 +2,10 @@ import { createContext, useContext, useState, useEffect, useRef, useCallback } f
 
 const SensorContext = createContext(null)
 
-const MAX_HISTORY = 60
+const MAX_HISTORY = 240           // 240 จุด = 4 ชั่วโมงที่ข้อมูลทุก 1 นาที
+
+// อุปกรณ์ส่งข้อมูลทุก 60 วินาที: ถือว่าออฟไลน์เมื่อเงียบเกิน 2.5 รอบ (เดิม 15 วินาที ทำให้ขึ้น Offline ตลอดเวลา)
+const DEVICE_TIMEOUT_MS = 150_000
 
 const EMPTY_READING = {
   temp: null,
@@ -42,12 +45,12 @@ export function SensorProvider({ children }) {
   useEffect(() => {
     const timer = setInterval(() => {
       const now = Date.now()
-      if (lastPacketTime.current === 0 || now - lastPacketTime.current > 15000) {
+      if (lastPacketTime.current === 0 || now - lastPacketTime.current > DEVICE_TIMEOUT_MS) {
         setIsDeviceActive(false)
       } else {
         setIsDeviceActive(true)
       }
-    }, 3000)
+    }, 5000)
     return () => clearInterval(timer)
   }, [])
 
@@ -107,10 +110,15 @@ export function SensorProvider({ children }) {
 
             lastPacketTime.current = Date.now()
             setIsDeviceActive(true)
-            setLatestReading(data)
+            // ข้อมูลย้อนหลัง (backfill) อาจมาถึงทีหลัง: แสดงค่าล่าสุดตามเวลาวัด ไม่ใช่ตามเวลามาถึง
+            setLatestReading((prev) =>
+              !prev.timestamp || new Date(data.timestamp) >= new Date(prev.timestamp) ? data : prev
+            )
             if (typeof data.logCount === 'number') setLogCount(data.logCount)
             setHistory((prev) => {
-              const next = [...prev, data]
+              const next = [...prev, data].sort(
+                (a, b) => new Date(a.timestamp) - new Date(b.timestamp)
+              )
               return next.slice(-MAX_HISTORY)
             })
           }

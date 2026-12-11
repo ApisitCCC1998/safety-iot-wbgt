@@ -29,7 +29,7 @@ function formatLocalTime(iso) {
  * Drops oldest entry when MAX_LOGS is reached.
  */
 function logReading(payload) {
-  if (!payload?.wbgt) return
+  if (typeof payload?.wbgt !== 'number') return
   if (sensorLogs.length >= MAX_LOGS) sensorLogs.shift()
   sensorLogs.push({
     timestamp: payload.timestamp ?? new Date().toISOString(),
@@ -40,8 +40,29 @@ function logReading(payload) {
     globeTemp: payload.globeTemp,
     wetBulb:   payload.wetBulb ?? null,
     wbgt:      payload.wbgt,
+    level:     payload.level ?? null,
+    samples:   payload.samples ?? null,
+    flags:     payload.flags ?? null,
+    timeSrc:   payload.timeSrc ?? null,
   })
 }
+
+/**
+ * ใช้เวลาที่อุปกรณ์วัดจริง (epoch วินาที) แทนเวลาที่ข้อมูลมาถึงเซิร์ฟเวอร์
+ * ทำให้ข้อมูลที่ค้างในคิวแล้วส่งย้อนหลังได้เวลาที่ถูกต้อง
+ * เชื่อ epoch เฉพาะเมื่ออุปกรณ์แจ้งว่าเวลามาจาก NTP (timeSrc = "NTP") — เวลาจาก DS1302 อาจเพี้ยน
+ * และต้องสมเหตุสมผล (หลังปี 2024, ไม่ล้ำอนาคตเกิน 2 นาที) ไม่งั้นใช้เวลาที่ข้อมูลมาถึง
+ */
+function resolveTimestamp(epoch, timeSrc) {
+  const e = Number(epoch)
+  if (timeSrc === 'NTP' && Number.isFinite(e) && e > 1_700_000_000) {
+    const ms = e * 1000
+    if (ms <= Date.now() + 2 * 60 * 1000) return new Date(ms).toISOString()
+  }
+  return new Date().toISOString()
+}
+
+const num = (v) => (typeof v === 'number' && Number.isFinite(v) ? v : null)
 
 // ─── WebSocket Server ─────────────────────────────────────────────────────────
 const httpServer = createServer(app)
@@ -115,27 +136,30 @@ app.post('/api/mode', (req, res) => {
 
 // Receive real sensor data from ESP32
 app.post('/api/sensor-data', (req, res) => {
-  const { temp, humidity, globeTemp, wbgt, wetBulb, mode } = req.body
+  const b = req.body || {}
+  const { globeTemp, wbgt, wetBulb } = b
 
-  if (
-    typeof temp      !== 'number' ||
-    typeof humidity  !== 'number' ||
-    typeof globeTemp !== 'number' ||
-    typeof wbgt      !== 'number'
-  ) {
+  // จำเป็น: globeTemp + wbgt  |  temp/humidity ไม่บังคับ (firmware v4.2+ ละไว้เมื่อเซนเซอร์ DHT ผิดพลาด)
+  if (typeof globeTemp !== 'number' || typeof wbgt !== 'number') {
     return res.status(400).json({
-      error: 'Invalid payload. Expected: { temp, humidity, globeTemp, wbgt } — all numbers',
+      error: 'Invalid payload. Expected numbers: globeTemp, wbgt (temp, humidity optional)',
     })
   }
 
   const payload = {
-    temp,
-    humidity,
+    temp:      num(b.temp),
+    humidity:  num(b.humidity),
     globeTemp,
-    wetBulb: wetBulb ?? null,
+    wetBulb:   num(wetBulb),
     wbgt,
     mode: currentMode, // ยึดโหมดจาก Server ที่ Dashboard เป็นคนสั่ง
-    timestamp: new Date().toISOString(),
+    timestamp: resolveTimestamp(b.epoch, b.timeSrc),
+    // ข้อมูลเพิ่มจาก firmware v4.3+ (ผ่านต่อไปยัง Dashboard / CSV)
+    level:   num(b.level),      // ระดับเฝ้าระวัง 1–4 ที่อุปกรณ์คำนวณ
+    samples: num(b.samples),    // จำนวนตัวอย่างที่ใช้เฉลี่ยใน 1 นาที
+    flags:   num(b.flags),      // bit flags คุณภาพข้อมูล (0x40 = ผ้าก๊อซแห้งน่าสงสัย ฯลฯ)
+    timeSrc: ['NONE', 'RTC', 'NTP'].includes(b.timeSrc) ? b.timeSrc : null,   // firmware ส่งเป็นข้อความ
+    fw:      typeof b.fw === 'string' ? b.fw.slice(0, 16) : null,
     source: 'esp32',
     type: 'sensor',
   }
@@ -160,6 +184,10 @@ app.get('/api/sensor-data/export-csv', (_req, res) => {
     'Globe_Temp_C',
     'Wet_Bulb_C',
     'WBGT_C',
+    'Level',
+    'Samples',
+    'Flags',
+    'TimeSrc',
   ]
 
   const rows = sensorLogs.map((r) =>
@@ -167,11 +195,15 @@ app.get('/api/sensor-data/export-csv', (_req, res) => {
       r.timestamp,
       r.localTime,
       r.mode || 'outdoor',
-      r.temp,
-      r.humidity,
+      r.temp ?? '',
+      r.humidity ?? '',
       r.globeTemp,
       r.wetBulb ?? '',
       r.wbgt,
+      r.level ?? '',
+      r.samples ?? '',
+      r.flags ?? '',
+      r.timeSrc ?? '',
     ].join(',')
   )
 

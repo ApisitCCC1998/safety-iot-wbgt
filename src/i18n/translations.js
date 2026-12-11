@@ -28,10 +28,10 @@ const translations = {
     retry: 'Retry',
 
     // Alert banner
-    dangerAlert: '⚠ HIGH DANGER — WBGT exceeds 32.5°C! Stop or severely limit heavy outdoor work immediately.',
+    dangerAlert: '⚠ LEVEL 4 — WBGT ≥ 34°C exceeds the limit for every work load. Notify the responsible person to assess and apply heat-control measures immediately.',
 
     // Work-Rest Advisory
-    workRestAdvisory: 'Work-Rest Advisory (ACGIH)',
+    workRestAdvisory: 'WBGT Alert Level',
     continuousWork: 'Continuous Work',
     workRatio: 'Work / Rest Ratio',
     currentStatus: 'Current Status',
@@ -49,7 +49,7 @@ const translations = {
     dangerPct: 'Work 25% / Rest 75%',
 
     // Charts
-    wbgtTrend: 'WBGT 24-Hour Trend',
+    wbgtTrend: 'WBGT Trend (1-min average)',
     wbgtValue: 'WBGT (°C)',
     thresholdLine: 'Threshold (30°C)',
     incidentBreakdown: 'Incident Breakdown by Category',
@@ -134,9 +134,9 @@ const translations = {
     weatherError: 'ไม่สามารถโหลดข้อมูลอากาศได้',
     retry: 'ลองใหม่',
 
-    dangerAlert: '⚠ อันตรายสูง — WBGT เกิน 32.5°C! หยุดหรือจำกัดการทำงานหนักกลางแจ้งโดยทันที',
+    dangerAlert: '⚠ ระดับ 4 — WBGT ≥ 34°C เกินเกณฑ์ทุกภาระงาน แจ้งผู้รับผิดชอบให้ประเมินและดำเนินมาตรการควบคุมโดยทันที',
 
-    workRestAdvisory: 'คำแนะนำการทำงาน-พักผ่อน (ACGIH)',
+    workRestAdvisory: 'ระดับการเฝ้าระวัง WBGT',
     continuousWork: 'ทำงานต่อเนื่อง',
     workRatio: 'อัตราทำงาน / พักผ่อน',
     currentStatus: 'สถานะปัจจุบัน',
@@ -152,7 +152,7 @@ const translations = {
     warningPct: 'ทำงาน 50% / พัก 50%',
     dangerPct: 'ทำงาน 25% / พัก 75%',
 
-    wbgtTrend: 'แนวโน้ม WBGT 24 ชั่วโมง',
+    wbgtTrend: 'แนวโน้ม WBGT (เฉลี่ย 1 นาที)',
     wbgtValue: 'WBGT (°C)',
     thresholdLine: 'เกณฑ์ (30°C)',
     incidentBreakdown: 'สรุปอุบัติเหตุตามประเภท',

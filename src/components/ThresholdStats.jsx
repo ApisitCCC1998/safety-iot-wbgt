@@ -8,29 +8,29 @@ const THRESHOLD_CONFIGS = [
   {
     id: 'heavy',
     limit: 30.0,
-    title: 'งานหนัก',
-    subtitle: 'เกณฑ์กฎหมาย ≤ 30.0°C',
-    badgeColor: 'bg-red-500/10 text-red-500 border-red-500/30',
-    accentColor: 'text-red-500',
-    barColor: 'bg-red-500',
+    title: 'ระดับ 2 · เกินเกณฑ์งานหนัก',
+    subtitle: 'WBGT ≥ 30.0°C',
+    badgeColor: 'bg-yellow-400/10 text-yellow-500 border-yellow-400/40',
+    accentColor: 'text-yellow-500',
+    barColor: 'bg-yellow-400',
   },
   {
     id: 'moderate',
     limit: 32.0,
-    title: 'งานปานกลาง',
-    subtitle: 'เกณฑ์กฎหมาย ≤ 32.0°C',
-    badgeColor: 'bg-amber-500/10 text-amber-500 border-amber-500/30',
-    accentColor: 'text-amber-500',
-    barColor: 'bg-amber-500',
+    title: 'ระดับ 3 · เกินเกณฑ์งานหนัก+ปานกลาง',
+    subtitle: 'WBGT ≥ 32.0°C',
+    badgeColor: 'bg-orange-500/10 text-orange-500 border-orange-500/30',
+    accentColor: 'text-orange-500',
+    barColor: 'bg-orange-500',
   },
   {
     id: 'light',
     limit: 34.0,
-    title: 'งานเบา',
-    subtitle: 'เกณฑ์กฎหมาย ≤ 34.0°C',
-    badgeColor: 'bg-blue-500/10 text-blue-500 border-blue-500/30',
-    accentColor: 'text-blue-500',
-    barColor: 'bg-blue-500',
+    title: 'ระดับ 4 · เกินเกณฑ์ทุกภาระงาน',
+    subtitle: 'WBGT ≥ 34.0°C',
+    badgeColor: 'bg-red-500/10 text-red-500 border-red-500/30',
+    accentColor: 'text-red-500',
+    barColor: 'bg-red-500',
   },
 ]
 
@@ -131,7 +131,7 @@ export default function ThresholdStats() {
               <div className="flex items-center justify-between">
                 <span className="text-xs font-semibold text-slate-600 dark:text-slate-300">{cfg.title}</span>
                 <span className={`text-[10px] px-1.5 py-0.5 rounded border font-mono ${cfg.badgeColor}`}>
-                  &gt;{cfg.limit}°C
+                  ≥{cfg.limit}°C
                 </span>
               </div>
               <div className="mt-2 flex items-baseline gap-1">
@@ -153,7 +153,7 @@ export default function ThresholdStats() {
         <div className="flex items-center justify-between mb-2">
           <p className="text-xs font-semibold text-slate-600 dark:text-slate-300 flex items-center gap-1.5">
             <CalendarClock className="w-3.5 h-3.5 text-slate-400" />
-            บันทึกช่วงเวลาที่เกินเกณฑ์: <span className={activeConfig.accentColor}>{activeConfig.title} (&gt;{activeConfig.limit}°C)</span>
+            บันทึกช่วงเวลาที่เกินเกณฑ์: <span className={activeConfig.accentColor}>{activeConfig.title} (≥{activeConfig.limit}°C)</span>
           </p>
           <span className="text-xs text-slate-400">พบ {currentEpisodes.length} เหตุการณ์</span>
         </div>
@@ -186,7 +186,7 @@ export default function ThresholdStats() {
                         <span>{isSameTime ? start : `${start} – ${end}`}</span>
                       </div>
                       <span className="text-[10px] text-slate-400">
-                        {ep.readingsCount} จุดตรวจวัดต่อเนื่อง
+                        {ep.readingsCount} จุด (≈ {ep.readingsCount} นาที)
                       </span>
                     </div>
                   </div>

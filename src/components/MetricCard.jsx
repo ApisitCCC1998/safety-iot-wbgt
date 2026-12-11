@@ -1,4 +1,4 @@
-import { getWBGTTier, getTierColors } from '../utils/wbgtLogic.js'
+import { getAlertLevel, getTierColors } from '../utils/wbgtLogic.js'
 
 // ✅ เพิ่ม wetbulb variant สำหรับ Tnw Card
 const variantStyles = {
@@ -10,8 +10,8 @@ const variantStyles = {
 
 export default function MetricCard({ label, value, unit, icon, variant, wbgtValue, subtitle }) {
   const isWbgt = variant === 'wbgt'
-  const tier   = isWbgt ? getWBGTTier(wbgtValue ?? 0) : null
-  const colors = isWbgt ? getTierColors(tier.tier) : null
+  const level  = isWbgt ? getAlertLevel(wbgtValue) : null      // null = ยังไม่มีข้อมูล
+  const colors = isWbgt ? getTierColors(level?.tier) : null
 
   const accentText = isWbgt
     ? colors.text
@@ -46,12 +46,14 @@ export default function MetricCard({ label, value, unit, icon, variant, wbgtValu
       </div>
 
       {/* WBGT tier badge */}
-      {isWbgt && tier && (
-        <div className="flex items-center gap-2">
-          <span className={`badge ${colors.badge}`}>{tier.tier}</span>
-          <span className="text-xs text-slate-400 dark:text-slate-500">
-            Work {tier.work}% / Rest {tier.rest}%
+      {isWbgt && (
+        <div className="flex items-center gap-2 flex-wrap">
+          <span className={`badge ${colors.badge}`}>
+            {level ? `ระดับ ${level.level}` : 'รอข้อมูล'}
           </span>
+          {level && (
+            <span className="text-xs text-slate-400 dark:text-slate-500">{level.title}</span>
+          )}
         </div>
       )}
 

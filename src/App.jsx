@@ -15,7 +15,7 @@ import { useSensor } from './context/SensorContext.jsx'
 import { useLang } from './context/LangContext.jsx'
 // ✅ เพิ่ม Waves สำหรับ Tnw Card
 import { Thermometer, Droplets, Sun, Activity, Waves } from 'lucide-react'
-import { DANGER_THRESHOLD } from './utils/wbgtLogic.js'
+import { ALERT_BANNER_MIN } from './utils/wbgtLogic.js'
 
 function Dashboard() {
   const { latestReading, isConnected } = useSensor()
@@ -24,7 +24,7 @@ function Dashboard() {
   // ✅ เพิ่ม wetBulb ใน destructure
   const { temp, humidity, globeTemp, wetBulb, wbgt, timestamp } = latestReading
 
-  const showDangerAlert = wbgt > DANGER_THRESHOLD
+  const showDangerAlert = wbgt != null && wbgt >= ALERT_BANNER_MIN   // ระดับ 4 (≥ 34°C)
 
   return (
     <div className="min-h-screen bg-slate-100 dark:bg-slate-900">
